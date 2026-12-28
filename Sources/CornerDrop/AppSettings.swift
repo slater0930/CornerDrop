@@ -55,6 +55,8 @@ final class AppSettings: ObservableObject {
     @Published var hideHidden: Bool { didSet { defaults.set(hideHidden, forKey: "hideHidden") } }
     @Published var hideFolders: Bool { didSet { defaults.set(hideFolders, forKey: "hideFolders") } }
 
+    @Published var showMenuBarIcon: Bool { didSet { defaults.set(showMenuBarIcon, forKey: "showMenuBarIcon") } }
+
     @Published var folderPath: String { didSet { defaults.set(folderPath, forKey: "folderPath") } }
 
     static var defaultFolderPath: String {
@@ -95,6 +97,7 @@ final class AppSettings: ObservableObject {
         hideInProgress = bool("hideInProgress", true)
         hideHidden = bool("hideHidden", true)
         hideFolders = bool("hideFolders", false)
+        showMenuBarIcon = bool("showMenuBarIcon", true)
         folderPath = d.string(forKey: "folderPath") ?? Self.defaultFolderPath
     }
 }

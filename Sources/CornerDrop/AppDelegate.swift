@@ -1,10 +1,12 @@
 import AppKit
+import Combine
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var store: FileStore!
     private var panelController: PanelController!
     private var statusItem: NSStatusItem!
+    private var iconVisibility: AnyCancellable?
     private let settingsWindow = SettingsWindowController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -61,5 +63,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.keyEquivalent = "q"
         menu.addItem(quit)
         statusItem.menu = menu
+
+        // Emits the current value straight away, then every change.
+        iconVisibility = AppSettings.shared.$showMenuBarIcon.sink { [weak self] visible in
+            MainActor.assumeIsolated { self?.statusItem.isVisible = visible }
+        }
     }
 }

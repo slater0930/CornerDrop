@@ -116,6 +116,14 @@ struct SettingsView: View {
                 if let loginMessage {
                     Text(loginMessage).font(.caption).foregroundStyle(.secondary)
                 }
+                Toggle(isOn: $settings.showMenuBarIcon) {
+                    Text("Show menu bar icon")
+                    Text("When hidden, open Settings from the gear in the list, or by opening Corner Drop again.")
+                }
+                HStack {
+                    Spacer()
+                    Button("Quit Corner Drop") { NSApp.terminate(nil) }
+                }
             }
 
             Section("Updates") {

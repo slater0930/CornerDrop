@@ -8,8 +8,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# The macOS 27 SDK's SwiftUI needs a macro plugin that only ships with full Xcode, so
+# with just the command line tools, build against the macOS 26 SDK when it's there.
+SDK_ARGS=()
+SDK26="/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk"
+if [[ -z "${SDKROOT:-}" && "$(xcode-select -p)" == "/Library/Developer/CommandLineTools" && -d "$SDK26" ]]; then
+  export SDKROOT="$SDK26"
+  # Record the real SDK version in the app; macOS picks window and control styling by it.
+  SDK_ARGS=(-Xlinker -platform_version -Xlinker macos -Xlinker 14.0
+            -Xlinker "$(xcrun --sdk "$SDK26" --show-sdk-version)")
+fi
+
 # -file-prefix-map keeps this Mac's folder paths out of the compiled app.
-swift build -c release -Xswiftc -file-prefix-map -Xswiftc "$PWD/=./"
+swift build -c release ${SDK_ARGS[@]+"${SDK_ARGS[@]}"} -Xswiftc -file-prefix-map -Xswiftc "$PWD/=./"
 
 APP="build/CornerDrop.app"
 rm -rf "$APP"
